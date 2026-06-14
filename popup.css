@@ -1,0 +1,274 @@
+:root {
+  --bg: #16181d;
+  --panel: #1f2229;
+  --panel-2: #262a33;
+  --text: #e6e8ec;
+  --muted: #9aa0aa;
+  --accent: #16a34a;
+  --accent-2: #22c55e;
+  --border: #313640;
+  --danger: #ef4444;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  width: 360px;
+  margin: 0;
+  padding: 0 0 12px;
+  font-family: -apple-system, "Segoe UI", "Noto Sans TC", system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--bg);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ---------- 頂部 ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 10px 12px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+
+.titlerow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.title {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.statusline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  min-height: 16px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.statusline.on {
+  color: var(--accent-2);
+}
+.statusline.error {
+  color: var(--danger);
+}
+.capfav {
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  flex: none;
+}
+.status {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meter {
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 4px;
+  background: var(--panel-2);
+}
+
+.btn {
+  cursor: pointer;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+}
+.btn:hover {
+  background: var(--accent-2);
+}
+.btn.active {
+  background: #b91c1c;
+}
+.btn.active:hover {
+  background: #dc2626;
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+/* ---------- 可收合分區 ---------- */
+.panel {
+  margin: 10px 12px 0;
+  padding: 10px 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.acc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.acc-toggle {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.acc-toggle:hover {
+  color: var(--text);
+}
+.acc-title {
+  font-weight: 600;
+}
+.caret {
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+.acc.collapsed .caret {
+  transform: rotate(-90deg);
+}
+
+.acc-body {
+  margin-top: 8px;
+}
+.acc.collapsed .acc-body {
+  display: none;
+}
+
+.acc-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 效果停用：本體變灰並停止互動（標題的啟用開關仍可點） */
+.acc.fx-off .acc-body {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.eff {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+.eff input[type="checkbox"] {
+  accent-color: var(--accent-2);
+}
+
+.preset {
+  font-size: 12px;
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px 6px;
+  cursor: pointer;
+}
+
+/* ---------- 控制項 ---------- */
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+
+.ctrl {
+  display: grid;
+  grid-template-columns: 72px 1fr 52px;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+.ctrl label {
+  color: var(--muted);
+}
+.ctrl .val {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent-2);
+}
+
+/* ---------- EQ ---------- */
+.eq-curve {
+  display: block;
+  width: 100%;
+  height: 64px;
+  margin-bottom: 8px;
+  background: var(--panel-2);
+  border-radius: 6px;
+}
+
+.eq-bands {
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
+}
+.eq-band {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+}
+.eq-band input[type="range"] {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 24px;
+  height: 96px;
+  accent-color: var(--accent-2);
+}
+.eq-band .freq {
+  font-size: 10px;
+  color: var(--muted);
+}
+.eq-band .gain {
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+/* ---------- 頁尾 ---------- */
+.foot {
+  margin: 12px 12px 0;
+  display: flex;
+  justify-content: center;
+}

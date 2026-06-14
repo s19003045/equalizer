@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>簡易混音器</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="titlerow">
+        <span class="title">🎚️ 簡易混音器</span>
+        <button id="toggleBtn" class="btn">開始</button>
+      </div>
+      <div id="statusline" class="statusline">
+        <img id="capFav" class="capfav hidden" alt="" />
+        <span id="statusText" class="status">▶ 按「開始」擷取目前分頁音訊</span>
+      </div>
+      <canvas id="meter" class="meter hidden" width="320" height="8"></canvas>
+    </header>
+
+    <!-- Master -->
+    <section class="panel acc" data-effect-section="master">
+      <div class="acc-head">
+        <button type="button" class="acc-toggle" aria-expanded="true">
+          <span class="caret">▾</span><span class="acc-title">Master</span>
+        </button>
+      </div>
+      <div class="acc-body">
+        <label class="switch">
+          <input type="checkbox" id="bypass" data-effect="master" data-param="bypass" />
+          <span>Bypass（旁通，A/B 比較）</span>
+        </label>
+        <div class="ctrl">
+          <label for="masterGain">輸出音量</label>
+          <input type="range" id="masterGain" data-effect="master" data-param="gain"
+                 data-scale="100" data-unit="%" min="0" max="150" step="1" />
+          <span class="val" data-val-for="masterGain"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pitch / 調Key -->
+    <section class="panel acc" data-effect-section="pitch">
+      <div class="acc-head">
+        <button type="button" class="acc-toggle" aria-expanded="true">
+          <span class="caret">▾</span><span class="acc-title">Pitch · 調Key</span>
+        </button>
+        <div class="acc-actions">
+          <label class="eff" title="啟用 調Key">
+            <input type="checkbox" data-effect="enabled" data-param="pitch" />
+          </label>
+        </div>
+      </div>
+      <div class="acc-body">
+        <div class="ctrl">
+          <label for="pitchSemitones">移調</label>
+          <input type="range" id="pitchSemitones" data-effect="pitch" data-param="semitones"
+                 data-unit="st" min="-12" max="12" step="1" />
+          <span class="val" data-val-for="pitchSemitones"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Equalizer -->
+    <section class="panel acc" data-effect-section="eq">
+      <div class="acc-head">
+        <button type="button" class="acc-toggle" aria-expanded="true">
+          <span class="caret">▾</span><span class="acc-title">Equalizer（10 段）</span>
+        </button>
+        <div class="acc-actions">
+          <select id="eqPreset" class="preset" title="EQ 預設集">
+            <option value="custom">自訂</option>
+            <option value="flat">Flat</option>
+            <option value="bass">Bass Boost</option>
+            <option value="treble">Treble Boost</option>
+            <option value="vocal">人聲</option>
+            <option value="vshape">V 型（搖滾）</option>
+          </select>
+          <label class="eff" title="啟用 Equalizer">
+            <input type="checkbox" data-effect="enabled" data-param="eq" />
+          </label>
+        </div>
+      </div>
+      <div class="acc-body">
+        <canvas id="eqCurve" class="eq-curve" width="320" height="64"></canvas>
+        <div id="eqBands" class="eq-bands"></div>
+      </div>
+    </section>
+
+    <!-- Compressor -->
+    <section class="panel acc collapsed" data-effect-section="compressor">
+      <div class="acc-head">
+        <button type="button" class="acc-toggle" aria-expanded="false">
+          <span class="caret">▾</span><span class="acc-title">Compressor</span>
+        </button>
+        <div class="acc-actions">
+          <select id="compModel" class="preset" data-model-for="compressor" title="壓縮器類型">
+            <option value="vca">VCA</option>
+            <option value="fet">FET</option>
+            <option value="opto">Opto</option>
+            <option value="bus">Bus Glue</option>
+          </select>
+          <label class="eff" title="啟用 Compressor">
+            <input type="checkbox" data-effect="enabled" data-param="compressor" />
+          </label>
+        </div>
+      </div>
+      <div class="acc-body">
+        <div class="ctrl">
+          <label for="compThreshold">Threshold</label>
+          <input type="range" id="compThreshold" data-effect="compressor" data-param="threshold"
+                 data-unit="dB" min="-60" max="0" step="1" />
+          <span class="val" data-val-for="compThreshold"></span>
+        </div>
+        <div class="ctrl">
+          <label for="compRatio">Ratio</label>
+          <input type="range" id="compRatio" data-effect="compressor" data-param="ratio"
+                 data-unit=":1" min="1" max="20" step="0.5" />
+          <span class="val" data-val-for="compRatio"></span>
+        </div>
+        <div class="ctrl">
+          <label for="compAttack">Attack</label>
+          <input type="range" id="compAttack" data-effect="compressor" data-param="attack"
+                 data-unit="s" min="0" max="1" step="0.005" />
+          <span class="val" data-val-for="compAttack"></span>
+        </div>
+        <div class="ctrl">
+          <label for="compRelease">Release</label>
+          <input type="range" id="compRelease" data-effect="compressor" data-param="release"
+                 data-unit="s" min="0" max="1" step="0.01" />
+          <span class="val" data-val-for="compRelease"></span>
+        </div>
+        <div class="ctrl">
+          <label for="compMakeup">Makeup</label>
+          <input type="range" id="compMakeup" data-effect="compressor" data-param="makeup"
+                 data-unit="dB" min="0" max="24" step="0.5" />
+          <span class="val" data-val-for="compMakeup"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Delay -->
+    <section class="panel acc collapsed" data-effect-section="delay">
+      <div class="acc-head">
+        <button type="button" class="acc-toggle" aria-expanded="false">
+          <span class="caret">▾</span><span class="acc-title">Delay</span>
+        </button>
+        <div class="acc-actions">
+          <select id="delayModel" class="preset" data-model-for="delay" title="延遲類型">
+            <option value="digital">Digital</option>
+            <option value="tape">Tape</option>
+            <option value="analog">Analog</option>
+            <option value="pingpong">Ping-Pong</option>
+          </select>
+          <label class="eff" title="啟用 Delay">
+            <input type="checkbox" data-effect="enabled" data-param="delay" />
+          </label>
+        </div>
+      </div>
+      <div class="acc-body">
+        <div class="ctrl">
+          <label for="delayTime">時間</label>
+          <input type="range" id="delayTime" data-effect="delay" data-param="time"
+                 data-unit="s" min="0" max="1" step="0.01" />
+          <span class="val" data-val-for="delayTime"></span>
+        </div>
+        <div class="ctrl">
+          <label for="delayFeedback">回授</label>
+          <input type="range" id="delayFeedback" data-effect="delay" data-param="feedback"
+                 data-scale="100" data-unit="%" min="0" max="90" step="1" />
+          <span class="val" data-val-for="delayFeedback"></span>
+        </div>
+        <div class="ctrl">
+          <label for="delayMix">混合量</label>
+          <input type="range" id="delayMix" data-effect="delay" data-param="mix"
+                 data-scale="100" data-unit="%" min="0" max="100" step="1" />
+          <span class="val" data-val-for="delayMix"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reverb -->
+    <section class="panel acc collapsed" data-effect-section="reverb">
+      <div class="acc-head">
+        <button type="button" class="acc-toggle" aria-expanded="false">
+          <span class="caret">▾</span><span class="acc-title">Reverb</span>
+        </button>
+        <div class="acc-actions">
+          <select id="reverbModel" class="preset" data-model-for="reverb" title="殘響類型">
+            <option value="room">Room</option>
+            <option value="hall">Hall</option>
+            <option value="plate">Plate</option>
+            <option value="spring">Spring</option>
+          </select>
+          <label class="eff" title="啟用 Reverb">
+            <input type="checkbox" data-effect="enabled" data-param="reverb" />
+          </label>
+        </div>
+      </div>
+      <div class="acc-body">
+        <div class="ctrl">
+          <label for="reverbMix">混合量</label>
+          <input type="range" id="reverbMix" data-effect="reverb" data-param="mix"
+                 data-scale="100" data-unit="%" min="0" max="100" step="1" />
+          <span class="val" data-val-for="reverbMix"></span>
+        </div>
+        <div class="ctrl">
+          <label for="reverbPreDelay">Pre-Delay</label>
+          <input type="range" id="reverbPreDelay" data-effect="reverb" data-param="preDelay"
+                 data-scale="1000" data-unit="ms" min="0" max="200" step="1" />
+          <span class="val" data-val-for="reverbPreDelay"></span>
+        </div>
+        <div class="ctrl">
+          <label for="reverbHighCut">高頻阻尼</label>
+          <input type="range" id="reverbHighCut" data-effect="reverb" data-param="highCut"
+                 data-unit="Hz" min="1000" max="20000" step="100" />
+          <span class="val" data-val-for="reverbHighCut"></span>
+        </div>
+        <div class="ctrl">
+          <label for="reverbLowCut">低頻衰減</label>
+          <input type="range" id="reverbLowCut" data-effect="reverb" data-param="lowCut"
+                 data-unit="Hz" min="20" max="500" step="5" />
+          <span class="val" data-val-for="reverbLowCut"></span>
+        </div>
+        <div class="ctrl">
+          <label for="reverbDecay">衰減速度</label>
+          <input type="range" id="reverbDecay" data-effect="reverb" data-param="decay"
+                 data-debounce-ms="150" min="1" max="4" step="0.1" />
+          <span class="val" data-val-for="reverbDecay"></span>
+        </div>
+        <div class="ctrl">
+          <label for="reverbWidth">立體聲寬度</label>
+          <input type="range" id="reverbWidth" data-effect="reverb" data-param="width"
+                 data-scale="100" data-unit="%" min="0" max="200" step="1" />
+          <span class="val" data-val-for="reverbWidth"></span>
+        </div>
+        <div class="ctrl">
+          <label for="reverbSeconds">殘響長度</label>
+          <!-- data-debounce-ms：拖曳時延遲重建 IR，避免卡頓 -->
+          <input type="range" id="reverbSeconds" data-effect="reverb" data-param="seconds"
+                 data-unit="s" data-debounce-ms="150" min="0.3" max="5" step="0.1" />
+          <span class="val" data-val-for="reverbSeconds"></span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <button id="resetBtn" class="btn btn-ghost">重設為預設值</button>
+    </footer>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

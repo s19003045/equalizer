@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "簡易混音器 Simple Mixer",
+  "version": "0.1.0",
+  "description": "為目前分頁的音訊提供即時 Compressor、10 段 Equalizer、Reverb、Delay 混音效果。",
+  "minimum_chrome_version": "116",
+  "permissions": ["tabCapture", "offscreen", "storage", "activeTab"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "簡易混音器"
+  },
+  "background": {
+    "service_worker": "service-worker.js",
+    "type": "module"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
